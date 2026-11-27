@@ -1,51 +1,96 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
+import { ArrowUpRight, Flame, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
-import { enrollHref, isExternalEnroll } from "@/lib/site";
+import {
+  hasExplicitPrice,
+  isExternalEnroll,
+  site,
+} from "@/lib/site";
+import type { CountdownParts } from "@/lib/use-conversion";
 
-export function FloatingCta() {
+export function FloatingCta({
+  countdown,
+  spotsLeft,
+  href,
+}: {
+  countdown: CountdownParts;
+  spotsLeft: number;
+  href: string;
+}) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const offer = document.querySelector<HTMLElement>("#inscripcion");
     const footer = document.querySelector<HTMLElement>(".footer");
+
+    let heroVisible = true;
+    let offerVisible = false;
     let footerVisible = false;
 
     const update = () => {
-      setVisible(window.scrollY > 560 && !footerVisible);
+      const pastHero = hero ? !heroVisible : window.scrollY > 560;
+      setVisible(pastHero && !offerVisible && !footerVisible);
     };
 
-    const observer = footer
-      ? new IntersectionObserver(
-          ([entry]) => {
-            footerVisible = entry.isIntersecting;
-            update();
-          },
-          { rootMargin: "0px 0px -10% 0px" },
-        )
-      : null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === hero) heroVisible = entry.isIntersecting;
+          if (entry.target === offer) offerVisible = entry.isIntersecting;
+          if (entry.target === footer) footerVisible = entry.isIntersecting;
+        }
+        update();
+      },
+      { threshold: 0.08 },
+    );
 
-    if (footer && observer) observer.observe(footer);
+    if (hero) observer.observe(hero);
+    if (offer) observer.observe(offer);
+    if (footer) observer.observe(footer);
     update();
-    window.addEventListener("scroll", update, { passive: true });
 
-    return () => {
-      window.removeEventListener("scroll", update);
-      observer?.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <a
-      href={enrollHref}
-      target={isExternalEnroll ? "_blank" : undefined}
-      rel={isExternalEnroll ? "noopener noreferrer" : undefined}
-      className={`floating-cta${visible ? " is-visible" : ""}`}
-      aria-label="Quiero mi cupo: escribir por WhatsApp"
+    <div
+      className={`sticky-cta${visible ? " is-visible" : ""}`}
+      role="region"
+      aria-label="Barra rápida de inscripción"
     >
-      <span className="floating-cta__pulse" aria-hidden="true" />
-      <MessageCircle size={20} strokeWidth={1.8} aria-hidden="true" />
-      <span>Últimos cupos hoy · Escríbenos</span>
-    </a>
+      <div className="shell sticky-cta__inner">
+        <div className="sticky-cta__info">
+          <strong className="sticky-cta__title">
+            {site.name} · +8 bonos gratis hoy
+          </strong>
+          <div className="sticky-cta__meta">
+            <span className="sticky-cta__timer">
+              <Timer size={13} aria-hidden="true" />
+              {countdown.hours}:{countdown.minutes}:{countdown.seconds}
+            </span>
+            <span className="sticky-cta__spots">
+              <Flame size={13} aria-hidden="true" />
+              Solo {spotsLeft} cupos
+            </span>
+          </div>
+        </div>
+        <a
+          href={href}
+          target={isExternalEnroll ? "_blank" : undefined}
+          rel={isExternalEnroll ? "noopener noreferrer" : undefined}
+          className="floating-cta sticky-cta__btn"
+          aria-label="Quiero mi cupo ahora"
+        >
+          <span>
+            {hasExplicitPrice
+              ? `Inscribirme por ${site.priceCurrent} ${site.currencyLabel}`
+              : "Quiero mi cupo ahora"}
+          </span>
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
   );
 }

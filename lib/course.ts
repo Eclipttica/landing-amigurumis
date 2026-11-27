@@ -17,11 +17,109 @@ export type IconName =
   | "trending"
   | "users";
 
-export const stats: { value: string; label: string }[] = [
-  { value: "+1.500", label: "alumnas en el taller" },
-  { value: "12", label: "diseños y técnicas" },
-  { value: "8", label: "bonos incluidos" },
-  { value: "24/7", label: "acceso a tu ritmo" },
+export const stats: {
+  value: string;
+  target?: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+}[] = [
+  {
+    value: "+1.500",
+    target: 1500,
+    prefix: "+",
+    label: "alumnas en el taller",
+  },
+  {
+    value: "12+",
+    target: 12,
+    suffix: "+",
+    label: "diseños y técnicas",
+  },
+  {
+    value: "8",
+    target: 8,
+    label: "bonos incluidos hoy",
+  },
+  {
+    value: "24/7",
+    label: "acceso de por vida",
+  },
+];
+
+export const heroPillars: {
+  title: string;
+  subtitle: string;
+  icon: IconName;
+  highlight?: boolean;
+  badge?: string;
+}[] = [
+  {
+    title: "Desde nivel cero",
+    subtitle: "Empiezas por cómo tomar la aguja y el hilo, sin experiencia.",
+    icon: "palette",
+  },
+  {
+    title: "A tu ritmo, de por vida",
+    subtitle: "Clases cortas 24/7 para pausar, repetir y avanzar sin presión.",
+    icon: "play",
+  },
+  {
+    title: "Acabados profesionales",
+    subtitle: "Tensión pareja, uniones limpias y expresiones con carácter.",
+    icon: "sparkles",
+  },
+  {
+    title: "Comunidad VIP incluida",
+    subtitle: "Acompañamiento real para resolver dudas y mostrar tus avances.",
+    icon: "users",
+    highlight: true,
+    badge: "ACOMPAÑAMIENTO",
+  },
+];
+
+export const forWho: string[] = [
+  "Nunca has tejido un amigurumi y quieres empezar con una ruta clara desde el primer punto.",
+  "Ya intentaste con tutoriales sueltos, pero tus piezas quedan desiguales o te trabas a mitad del patrón.",
+  "Buscas un momento de calma creativa para desconectar del estrés y crear con tus manos.",
+  "Quieres tejer regalos inolvidables hechos por ti, con acabados prolijos y resistentes.",
+  "Te gustaría convertir el crochet en un ingreso extra vendiendo piezas o tomando encargos.",
+];
+
+export const notForWho: string[] = [
+  "No es una colección desordenada de videos sin orden ni explicación.",
+  "No necesitas tener experiencia previa ni comprar materiales costosos antes de entrar.",
+  "No promete resultados mágicos sin practicar: funciona porque te guía paso a paso.",
+];
+
+export const methodSteps: {
+  step: string;
+  title: string;
+  text: string;
+  result: string;
+  icon: IconName;
+}[] = [
+  {
+    step: "01",
+    title: "Domina la base y la tensión",
+    text: "Aprendes a elegir materiales, sujetar la aguja, tejer los puntos clave y leer patrones sin adivinar.",
+    result: "Pierdes el miedo al inicio y logras puntos parejos.",
+    icon: "palette",
+  },
+  {
+    step: "02",
+    title: "Da forma, carácter y acabados",
+    text: "Construyes cuerpos, cabezas y extremidades con aumentos y disminuciones invisibles, relleno firme y rostros expresivos.",
+    result: "Terminas tus primeras piezas con acabado limpio y resistente.",
+    icon: "sparkles",
+  },
+  {
+    step: "03",
+    title: "Crea tu colección y ponle precio",
+    text: "Adaptas diseños propios, fotografías con luz natural y calculas costos para regalar o vender con seguridad.",
+    result: "Pasas de un hobby a un oficio que puedes monetizar.",
+    icon: "store",
+  },
 ];
 
 export const reasons: {
@@ -118,49 +216,58 @@ export const bonuses: {
   title: string;
   text: string;
   icon: IconName;
+  badge?: string;
   wide?: boolean;
   highlight?: boolean;
 }[] = [
   {
     title: "Guía de puntos perfectos",
-    text: "Una guía visual para lograr piezas parejas, bien formadas y con acabados que se ven profesionales.",
+    text: "Guía visual para lograr piezas parejas, bien formadas y con acabados que se ven profesionales.",
     icon: "sparkles",
+    badge: "HOY GRATIS",
     wide: true,
   },
   {
     title: "Limpieza PRO",
     text: "Cómo lavar, cuidar y mantener tus piezas e insumos para que duren más.",
     icon: "droplets",
+    badge: "HOY GRATIS",
   },
   {
     title: "Almacenamiento inteligente",
     text: "Organiza hilos, agujas y piezas terminadas sin enredos ni pérdidas.",
     icon: "box",
+    badge: "HOY GRATIS",
   },
   {
     title: "Libro digital de amigurumis",
     text: "Patrones y proyectos extra para seguir tejiendo después del taller.",
     icon: "book",
+    badge: "HOY GRATIS",
   },
   {
     title: "Calculadora de costos",
     text: "Calcula materiales, tiempo y margen para poner precios con seguridad.",
     icon: "calculator",
+    badge: "HOY GRATIS",
   },
   {
     title: "Instapower",
     text: "Tu tienda virtual en Instagram: exhibe, cuenta tu historia y vende por mensajes.",
     icon: "instagram",
+    badge: "HOY GRATIS",
   },
   {
     title: "Proveedores confiables",
-    text: "Una lista de proveedores por país para comprar insumos seguros y económicos.",
+    text: "Lista de proveedores por país para comprar insumos seguros y económicos.",
     icon: "store",
+    badge: "HOY GRATIS",
   },
   {
     title: "Comunidad VIP",
-    text: "Un espacio privado para compartir avances, resolver dudas y recibir retroalimentación de otras alumnas.",
+    text: "Espacio privado para compartir avances, resolver dudas y recibir retroalimentación de otras alumnas y del equipo.",
     icon: "users",
+    badge: "INCLUIDO",
     wide: true,
     highlight: true,
   },
@@ -189,6 +296,56 @@ export const access: { title: string; text: string; icon: IconName }[] = [
   },
 ];
 
+export const writtenTestimonials: {
+  initial: string;
+  name: string;
+  city: string;
+  quote: string;
+  time: string;
+}[] = [
+  {
+    initial: "C",
+    name: "Carolina M.",
+    city: "Bogotá",
+    quote:
+      "Nunca había tomado una aguja de crochet y en dos semanas ya tenía mi primer dinosaurio terminado. Las clases cortas hacen toda la diferencia.",
+    time: "18:24",
+  },
+  {
+    initial: "A",
+    name: "Andrea R.",
+    city: "Quito",
+    quote:
+      "Antes me frustraba con tutoriales de YouTube porque todo quedaba chueco. Aquí entendí la tensión y cómo leer patrones desde la primera semana.",
+    time: "19:05",
+  },
+  {
+    initial: "P",
+    name: "Paola G.",
+    city: "Lima",
+    quote:
+      "Con la calculadora de costos y la guía de fotos vendí mis primeros tres encargos entre amigas. La comunidad siempre responde cuando tienes una duda.",
+    time: "20:11",
+  },
+  {
+    initial: "M",
+    name: "Marcela T.",
+    city: "CDMX",
+    quote:
+      "Lo veo desde el celular en las noches mientras descanso. Me encanta que el acceso sea de por vida y pueda repetir cada punto sin apuro.",
+    time: "21:02",
+  },
+];
+
+export const offerChecklist: { label: string; tag: string }[] = [
+  { label: "Taller online completo (5 módulos paso a paso)", tag: "Incluido" },
+  { label: "Más de 12 diseños y técnicas explicadas desde cero", tag: "Incluido" },
+  { label: "8 bonos exclusivos (guías, libro, calculadora, Instapower)", tag: "Hoy gratis" },
+  { label: "Comunidad VIP privada para resolver dudas", tag: "Incluido" },
+  { label: "Lista de proveedores confiables por país", tag: "Hoy gratis" },
+  { label: "Acceso inmediato 24/7 de por vida + Certificado", tag: "Incluido" },
+];
+
 export const faqs = [
   {
     question: "¿Cómo accederé al taller?",
@@ -196,19 +353,29 @@ export const faqs = [
       "Después de la confirmación del pago, recibirás el acceso al correo electrónico que registres. Desde ahí puedes entrar al contenido las 24 horas del día.",
   },
   {
-    question: "¿Tengo garantía?",
-    answer:
-      "Sí. Tienes 7 días desde la compra para probar el taller. Si consideras que no cumple o no supera tus expectativas, puedes solicitar la devolución del dinero dentro de ese período.",
-  },
-  {
     question: "¿Puedo participar si nunca he tejido?",
     answer:
       "Sí. El taller empieza desde los fundamentos básicos: materiales, puntos y tensión. No necesitas experiencia previa para comenzar.",
   },
   {
+    question: "¿Necesito comprar materiales caros antes de empezar?",
+    answer:
+      "No. En el primer módulo te enseñamos exactamente qué hilos, agujas y relleno básico necesitas, además de la lista de proveedores confiables por país para comprar sin gastar de más.",
+  },
+  {
+    question: "¿Tengo garantía?",
+    answer:
+      "Sí. Tienes 7 días desde la compra para probar el taller. Si consideras que no cumple o no supera tus expectativas, puedes solicitar la devolución del dinero dentro de ese período.",
+  },
+  {
     question: "¿Cuánto tiempo tendré acceso?",
     answer:
       "El acceso es de por vida. Puedes ver el contenido las 24 horas del día, los 7 días de la semana, a tu ritmo.",
+  },
+  {
+    question: "¿El taller incluye certificado?",
+    answer:
+      "Sí. Al completar el programa recibes un certificado de finalización de Punto & Encanto que respalda tu formación en crochet y amigurumis.",
   },
   {
     question: "¿Puedo verlo desde el celular?",

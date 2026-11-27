@@ -16,28 +16,37 @@ test.describe("landing de Punto & Encanto", () => {
       page.getByRole("heading", { name: /Pensé que era difícil/ }),
     ).toBeVisible();
     await expect(page.locator(".fomo-top-bar")).toContainText(
-      "Inscripciones abiertas",
+      "Oferta de hoy",
     );
+    await expect(page.locator(".pillar")).toHaveCount(4);
     await expect(page.locator(".hook__stat")).toHaveCount(4);
 
     const sectionOrder = await page.evaluate(() => {
-      const topBar = document.querySelector(".fomo-top-bar");
-      const hero = document.querySelector(".hero");
-      const hook = document.querySelector(".hook");
-      const reasons = document.querySelector(".reasons");
-      const program = document.querySelector(".program");
-      if (!topBar || !hero || !hook || !reasons || !program) return false;
-      const topBarBeforeHero = Boolean(
-        topBar.compareDocumentPosition(hero) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-      const hookBefore = Boolean(
-        hook.compareDocumentPosition(reasons) & Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-      const reasonsBefore = Boolean(
-        reasons.compareDocumentPosition(program) & Node.DOCUMENT_POSITION_FOLLOWING,
-      );
-      return topBarBeforeHero && hookBefore && reasonsBefore;
+      const selectors = [
+        ".fomo-top-bar",
+        ".hero",
+        ".for-who",
+        ".bonuses",
+        ".method",
+        ".transform",
+        ".social-proof",
+        ".program",
+        ".authority",
+        ".enroll",
+        ".guarantee",
+        ".faq",
+        ".final",
+      ];
+      const nodes = selectors.map((sel) => document.querySelector(sel));
+      if (nodes.some((n) => !n)) return false;
+      for (let i = 0; i < nodes.length - 1; i += 1) {
+        const a = nodes[i]!;
+        const b = nodes[i + 1]!;
+        if (!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          return false;
+        }
+      }
+      return true;
     });
     expect(sectionOrder).toBe(true);
 
@@ -150,27 +159,36 @@ test.describe("landing de Punto & Encanto", () => {
       .toBeGreaterThanOrEqual(1);
   });
 
-  test("el CTA flotante aparece al desplazarse y apunta a WhatsApp", async ({ page }) => {
+  test("el sticky CTA aparece tras pasar el hero y apunta a WhatsApp", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
 
-    const cta = page.locator(".floating-cta");
-    await expect(cta).not.toHaveClass(/is-visible/);
+    const bar = page.locator(".sticky-cta");
+    await expect(bar).not.toHaveClass(/is-visible/);
 
-    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
-    await expect(cta).toHaveClass(/is-visible/);
+    await page.locator("#bonos").scrollIntoViewIfNeeded();
+    await expect(bar).toHaveClass(/is-visible/);
+
+    const cta = page.locator(".sticky-cta .floating-cta");
     await expect(cta).toHaveAttribute("href", /wa\.me/);
     await expect(cta).toHaveAttribute("target", "_blank");
   });
 
-  test("los acordeones de módulos y preguntas frecuentes funcionan", async ({ page }) => {
+  test("los acordeones de módulos, expandir todos y preguntas frecuentes funcionan", async ({ page }) => {
     await page.goto("/");
 
     const modules = page.locator("details.module");
     await expect(modules.nth(0)).toHaveJSProperty("open", true);
-    await modules.nth(1).locator("summary").click();
+    await expect(modules.nth(1)).toHaveJSProperty("open", false);
+
+    const toggleAll = page.getByRole("button", { name: "Expandir todos" });
+    await toggleAll.click();
     await expect(modules.nth(1)).toHaveJSProperty("open", true);
-    await expect(modules.nth(0)).toHaveJSProperty("open", false);
+    await expect(modules.nth(4)).toHaveJSProperty("open", true);
+
+    await page.getByRole("button", { name: "Contraer todos" }).click();
+    await expect(modules.nth(0)).toHaveJSProperty("open", true);
+    await expect(modules.nth(1)).toHaveJSProperty("open", false);
 
     const faq = page
       .locator("details.faq__item")
@@ -182,17 +200,24 @@ test.describe("landing de Punto & Encanto", () => {
     await expect(faq).toHaveJSProperty("open", false);
   });
 
-  test("los CTA de inscripción apuntan a WhatsApp y no hay formularios", async ({ page }) => {
+  test("embudo de CTAs: arriba van a #inscripcion y oferta/cierre/sticky van a WhatsApp", async ({ page }) => {
     await page.goto("/");
 
-    const ctas = page.locator(
-      ".fomo-top-bar__link, .hero-actions .button--primary, .enroll__panel .button--primary, .final__content .button--light, .floating-cta",
+    const upperCtas = page.locator(
+      ".fomo-top-bar__link, .hero-actions .button--primary, .mid-cta .button--primary, .bonuses__urgency .button--accent",
     );
-    const count = await ctas.count();
-    expect(count).toBe(5);
-    for (let index = 0; index < count; index += 1) {
-      await expect(ctas.nth(index)).toHaveAttribute("href", /wa\.me/);
-      await expect(ctas.nth(index)).toHaveAttribute("target", "_blank");
+    await expect(upperCtas).toHaveCount(4);
+    for (let index = 0; index < 4; index += 1) {
+      await expect(upperCtas.nth(index)).toHaveAttribute("href", "#inscripcion");
+    }
+
+    const directCtas = page.locator(
+      ".enroll__panel .enroll__cta, .final__content .button--accent, .sticky-cta .floating-cta",
+    );
+    await expect(directCtas).toHaveCount(3);
+    for (let index = 0; index < 3; index += 1) {
+      await expect(directCtas.nth(index)).toHaveAttribute("href", /wa\.me/);
+      await expect(directCtas.nth(index)).toHaveAttribute("target", "_blank");
     }
 
     await expect(page.getByText("Inscripción asistida por WhatsApp")).toBeVisible();
@@ -235,4 +260,3 @@ test.describe("landing de Punto & Encanto", () => {
     }
   });
 });
-

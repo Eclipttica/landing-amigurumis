@@ -6,7 +6,7 @@ test("movimiento reducido deja el hero estable y sin pin", async ({ page }) => {
 
   await expect(page.locator(".hero-title")).toBeVisible();
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
-  await expect(page.locator(".hero-card__media img")).toHaveJSProperty("complete", true);
+  await expect(page.locator(".hero-video-card__media")).toBeVisible();
 
   expect(
     await page.evaluate(
