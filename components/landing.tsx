@@ -15,7 +15,9 @@ import {
   Heart,
   Lock,
   Mail,
+  Maximize2,
   MessageCircle,
+  Minimize2,
   MonitorSmartphone,
   Package,
   Palette,
@@ -29,6 +31,7 @@ import {
   Timer,
   TrendingUp,
   Users,
+  Volume2,
   VolumeX,
   X,
 } from "lucide-react";
@@ -180,12 +183,21 @@ function AnimatedStat({
 export function Landing({ availableVideos }: { availableVideos: string[] }) {
   const scope = useRef<HTMLDivElement>(null);
   const topbarRef = useRef<HTMLElement>(null);
-  const [openModules, setOpenModules] = useState<number[]>([0]);
+  const [openModules, setOpenModules] = useState<number[]>(() =>
+    modules.map((_, index) => index),
+  );
   const [selectedTestimonial, setSelectedTestimonial] = useState<number | null>(
     null,
   );
-  const [heroVideoPlaying, setHeroVideoPlaying] = useState(false);
+  const heroTestimonial = testimonials[0];
+  const hasHeroVideo = availableVideos.includes(heroTestimonial.src);
+
+  const [heroVideoPlaying, setHeroVideoPlaying] = useState(true);
+  const [heroVideoMuted, setHeroVideoMuted] = useState(true);
+  const [heroFullscreen, setHeroFullscreen] = useState(false);
+  const [contentUnlocked, setContentUnlocked] = useState(!hasHeroVideo);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const heroMediaRef = useRef<HTMLDivElement>(null);
   const [activeToast, setActiveToast] = useState<number | null>(null);
   const [toastDismissed, setToastDismissed] = useState(false);
 
@@ -274,16 +286,15 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
         intro
-          .from(".hero-top > *", {
-            y: -14,
-            autoAlpha: 0,
-            duration: 0.7,
-            stagger: 0.08,
-          })
           .from(
             ".hero-title__line > span",
             { yPercent: 110, duration: 1.05, stagger: 0.12 },
             0.05,
+          )
+          .from(
+            ".hero-badges > *",
+            { y: 12, autoAlpha: 0, duration: 0.65, stagger: 0.06 },
+            0.25,
           )
           .from(".hero-lead", { y: 18, autoAlpha: 0, duration: 0.75 }, 0.45)
           .from(
@@ -349,18 +360,58 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
   const currentToast =
     activeToast !== null ? site.fomoToasts.items[activeToast] : null;
 
-  const heroTestimonial = testimonials[0];
-  const hasHeroVideo = availableVideos.includes(heroTestimonial.src);
-
   const handleHeroVideoActivate = () => {
     setHeroVideoPlaying(true);
+    setHeroVideoMuted(false);
     requestAnimationFrame(() => {
       const video = heroVideoRef.current;
       if (!video) return;
       video.muted = false;
-      video.currentTime = 0;
       video.play().catch(() => {});
     });
+  };
+
+  useEffect(() => {
+    if (!hasHeroVideo) return;
+    const video = heroVideoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.play().catch(() => {});
+  }, [hasHeroVideo]);
+
+  const handleHeroVideoEnded = () => {
+    exitHeroFullscreen();
+    setContentUnlocked(true);
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+  };
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const container = heroMediaRef.current;
+      setHeroFullscreen(Boolean(container && document.fullscreenElement === container));
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+    };
+  }, []);
+
+  const toggleHeroFullscreen = () => {
+    const container = heroMediaRef.current;
+    if (!container) return;
+    if (document.fullscreenElement === container) {
+      document.exitFullscreen().catch(() => {});
+    } else if (container.requestFullscreen) {
+      container.requestFullscreen().catch(() => {});
+    }
+  };
+
+  const exitHeroFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
   };
 
   return (
@@ -412,45 +463,26 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
 
       {/* 1. HERO + 4 PILARES DE CONFIANZA */}
       <section className="hero" id="inicio" aria-labelledby="hero-title">
-        <div className="hero-top">
-          <a
-            href="#inicio"
-            className="wordmark"
-            aria-label="Punto & Encanto, inicio"
-          >
-            Punto <span className="wordmark__amp">&</span> Encanto
-          </a>
-          <div className="hero-top__right">
-            <span className="hero-top__rating">
-              <Star size={14} fill="currentColor" aria-hidden="true" />
-              <strong>{site.ratingScore}</strong> · +{site.students} alumnas
-            </span>
-            <a href="#programa" className="hero-top__cta">
-              Ver temario
-            </a>
-          </div>
-        </div>
-
         <div className="hero-stack">
           <div className="hero-header">
-            <div className="hero-badges">
-              <span className="hero-pill">Taller 100% online</span>
-              <span className="hero-pill">Acceso de por vida</span>
-              <span className="hero-pill">Sin experiencia previa</span>
-            </div>
             <h1 className="hero-title" id="hero-title">
               <span className="hero-title__line">
                 <span>Teje tus propios <em>amigurumis.</em></span>
               </span>
             </h1>
+            <div className="hero-badges">
+              <span className="hero-pill">Taller 100% online</span>
+              <span className="hero-pill">Acceso de por vida</span>
+              <span className="hero-pill">Sin experiencia previa</span>
+            </div>
           </div>
 
           <div className="hero-stage">
             <div className="hero-side hero-side--left">
               <p className="hero-lead">
-                El método paso a paso para pasar de los ovillos a piezas
-                prolijas que puedas regalar, vender o disfrutar — incluso si
-                nunca has tomado una aguja de crochet.
+                ¿Sin trabajo o cansada de que el dinero no alcance? Aprende paso
+                a paso a crear amigurumis que la gente paga feliz — desde casa,
+                sin local y aunque nunca hayas tomado una aguja.
               </p>
               <ul className="hero-trust">
                 <li>
@@ -470,52 +502,145 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
 
             <div className="hero-visual">
               <div className="hero-video-card">
-                <div className="hero-video-card__media">
-                  {hasHeroVideo ? (
-                    <video
-                      ref={heroVideoRef}
-                      src={heroTestimonial.src}
-                      poster={heroTestimonial.poster}
-                      autoPlay={!reducedMotion}
-                      muted={!heroVideoPlaying}
-                      loop={!heroVideoPlaying}
-                      controls={heroVideoPlaying}
-                      playsInline
-                      preload="metadata"
-                      aria-label={`Video testimonio de alumna: ${heroTestimonial.title}`}
-                    />
-                  ) : (
-                    <Image
-                      src={heroTestimonial.poster}
-                      alt={heroTestimonial.alt}
-                      fill
-                      sizes="(max-width: 900px) 94vw, 56vw"
-                      preload
-                    />
-                  )}
+                <div
+                  ref={heroMediaRef}
+                  className={`hero-video-card__media${heroVideoPlaying ? " is-playing" : ""}${heroFullscreen ? " is-fullscreen" : ""}`}
+                >
+                  <aside
+                    className="hero-video-cinema__bar hero-video-cinema__bar--left"
+                    aria-label="Beneficios del taller"
+                  >
+                    <span className="hero-video-cinema__kicker">
+                      <Star size={14} fill="currentColor" aria-hidden="true" />
+                      {site.ratingScore} / 5 · Testimonio real
+                    </span>
+                    <p className="hero-video-cinema__headline">
+                      +{site.students} alumnas ya tejen sus propios amigurumis
+                    </p>
+                    <p className="hero-video-cinema__copy">
+                      Aprende el método paso a paso desde cero, a tu ritmo y con
+                      acompañamiento real.
+                    </p>
+                    <ul className="hero-video-cinema__list">
+                      <li>
+                        <Check size={16} strokeWidth={2.4} aria-hidden="true" />
+                        Empiezas desde cero, sin experiencia previa
+                      </li>
+                      <li>
+                        <Check size={16} strokeWidth={2.4} aria-hidden="true" />
+                        Clases cortas en video 24/7 para pausar y repetir
+                      </li>
+                      <li>
+                        <Check size={16} strokeWidth={2.4} aria-hidden="true" />
+                        Comunidad VIP para resolver dudas
+                      </li>
+                    </ul>
+                    <span className="hero-video-cinema__foot">
+                      Taller 100% online · Certificado incluido
+                    </span>
+                  </aside>
 
-                  {!heroVideoPlaying && (
-                    <>
-                      <span className="hero-video-card__shade" aria-hidden="true" />
-                      <span className="hero-video-card__badge">
-                        Testimonio real · {heroTestimonial.title}
-                      </span>
+                  <div className="hero-video-cinema__frame">
+                    {hasHeroVideo ? (
+                      <video
+                        ref={heroVideoRef}
+                        src={heroTestimonial.src}
+                        poster={heroTestimonial.poster}
+                        autoPlay
+                        muted={heroVideoMuted}
+                        loop={false}
+                        controls
+                        controlsList="nofullscreen"
+                        onEnded={handleHeroVideoEnded}
+                        playsInline
+                        preload="auto"
+                        aria-label={`Video testimonio de alumna: ${heroTestimonial.title}`}
+                      />
+                    ) : (
+                      <Image
+                        src={heroTestimonial.poster}
+                        alt={heroTestimonial.alt}
+                        fill
+                        sizes="(max-width: 900px) 94vw, 56vw"
+                        preload
+                      />
+                    )}
+
+                    {hasHeroVideo && heroVideoMuted && (
                       <button
                         type="button"
-                        className="hero-video-card__play"
+                        className="hero-video-card__unmute-btn"
                         onClick={handleHeroVideoActivate}
-                        aria-label="Reproducir testimonio con sonido"
+                        aria-label="Activar sonido del video"
                       >
-                        <span className="hero-video-card__play-circle" aria-hidden="true">
-                          <Play size={24} fill="currentColor" />
-                        </span>
-                        <span>
-                          <strong>Activar sonido y ver testimonio</strong>
-                          <small>{heroTestimonial.duration} · Empezó desde cero</small>
-                        </span>
+                        <Volume2 size={15} aria-hidden="true" />
+                        Activar sonido
                       </button>
-                    </>
-                  )}
+                    )}
+
+                    {hasHeroVideo && (
+                      <button
+                        type="button"
+                        className="hero-video-card__fs-btn"
+                        onClick={toggleHeroFullscreen}
+                        aria-label={
+                          heroFullscreen
+                            ? "Salir de pantalla completa"
+                            : "Ver en pantalla completa"
+                        }
+                      >
+                        {heroFullscreen ? (
+                          <>
+                            <Minimize2 size={15} aria-hidden="true" />
+                            Salir
+                          </>
+                        ) : (
+                          <>
+                            <Maximize2 size={15} aria-hidden="true" />
+                            Pantalla completa
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+
+                  <aside
+                    className="hero-video-cinema__bar hero-video-cinema__bar--right"
+                    aria-label="Oferta incluida hoy"
+                  >
+                    <span className="hero-video-cinema__kicker">
+                      <Flame size={14} aria-hidden="true" />
+                      OFERTA DE HOY · SOLO {spotsLeft} CUPOS
+                    </span>
+                    <p className="hero-video-cinema__headline">
+                      Inscríbete hoy y llévate 8 bonos gratis
+                    </p>
+                    <ul className="hero-video-cinema__list">
+                      <li>
+                        <ShieldCheck size={16} strokeWidth={2.2} aria-hidden="true" />
+                        Garantía {site.guaranteeDays} días sin riesgo
+                      </li>
+                      <li>
+                        <Check size={16} strokeWidth={2.4} aria-hidden="true" />
+                        Acceso inmediato 24/7 de por vida
+                      </li>
+                      <li>
+                        <Sparkles size={16} strokeWidth={2.2} aria-hidden="true" />
+                        Pago único seguro + certificado
+                      </li>
+                    </ul>
+                    <a
+                      href={upperCtaHref}
+                      className="hero-video-cinema__cta"
+                      onClick={exitHeroFullscreen}
+                      {...upperCtaExternal}
+                    >
+                      {hasExplicitPrice
+                        ? `Inscribirme por ${site.priceCurrent} ${site.currencyLabel}`
+                        : "Sí, quiero asegurar mi cupo hoy"}
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  </aside>
                 </div>
               </div>
             </div>
@@ -570,6 +695,44 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
         </div>
       </section>
 
+      {!contentUnlocked && (
+        <section className="vsl-lock-notice" aria-live="polite">
+          <div className="shell">
+            <div className="vsl-lock-notice__card">
+              <span className="vsl-lock-notice__icon" aria-hidden="true">
+                <Lock size={20} strokeWidth={2} />
+              </span>
+              <div className="vsl-lock-notice__body">
+                <h2>El resto de la página cargará cuando acabe el video</h2>
+                <p className="vsl-lock-notice__status">
+                  <span className="vsl-lock-notice__dot" aria-hidden="true" />
+                  Viendo el video… al finalizar se desbloqueará automáticamente
+                  el temario completo, los 8 bonos y la inscripción.
+                </p>
+              </div>
+              {heroVideoMuted && (
+                <button
+                  type="button"
+                  className="button button--primary vsl-lock-notice__btn"
+                  onClick={() => {
+                    handleHeroVideoActivate();
+                    heroMediaRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    });
+                  }}
+                >
+                  <Volume2 size={16} aria-hidden="true" />
+                  Activar sonido
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {contentUnlocked && (
+        <div className="vsl-unlocked-content">
       <main id="contenido">
         {/* 2. PARA QUIÉN ES + QUÉ NO ES + CTA #1 + VIDEO TESTIMONIOS */}
         <section
@@ -580,9 +743,9 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
           <div className="shell">
             <div className="for-who__top">
               <div className="for-who__list-box">
-                <span className="eyebrow">¿Es para ti?</span>
+                <span className="eyebrow">¿Te pasa esto?</span>
                 <h2 id="for-who-title">
-                  Este taller está diseñado para ti si…
+                  ¿Sin trabajo o cansada de que no alcance? Este taller es para ti si…
                 </h2>
                 <ul className="for-who__checks">
                   {forWho.map((item) => (
@@ -594,6 +757,35 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
                     </li>
                   ))}
                 </ul>
+                <div className="section-visual-pair section-visual-trio">
+                  <figure className="section-visual-pair__item">
+                    <Image
+                      src="/images/hero-alumna-bolso.webp"
+                      alt="Alumna mostrando su bolso tejido con amigurumis"
+                      fill
+                      sizes="(max-width: 900px) 32vw, 18vw"
+                    />
+                    <figcaption>Hecho a mano desde casa</figcaption>
+                  </figure>
+                  <figure className="section-visual-pair__item">
+                    <Image
+                      src="/images/proyecto-bolso.webp"
+                      alt="Bolso tejido con amigurumis de colores"
+                      fill
+                      sizes="(max-width: 900px) 32vw, 18vw"
+                    />
+                    <figcaption>Acabados prolijos</figcaption>
+                  </figure>
+                  <figure className="section-visual-pair__item">
+                    <Image
+                      src="/images/proyecto-dinosaurio.webp"
+                      alt="Dinosaurio azul amigurumi tejido a crochet"
+                      fill
+                      sizes="(max-width: 900px) 32vw, 18vw"
+                    />
+                    <figcaption>Listo para regalar o vender</figcaption>
+                  </figure>
+                </div>
               </div>
 
               <div className="for-who__side">
@@ -640,19 +832,39 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
                     Certificado incluido
                   </span>
                 </div>
+
+                <figure className="for-who__video-card">
+                  <div className="for-who__video-frame">
+                    <AmbientVideo
+                      src={
+                        availableVideos.includes("/videos/atelier-web.mp4")
+                          ? "/videos/atelier-web.mp4"
+                          : undefined
+                      }
+                      poster="/images/hero.webp"
+                      alt="Manos tejiendo amigurumi a crochet en primer plano"
+                      className="for-who__video-player"
+                      sizes="(max-width: 1024px) 92vw, 38vw"
+                    />
+                  </div>
+                  <figcaption>
+                    <strong>Cada puntada en primer plano</strong>
+                    <span>Clases claras para pausar y repetir a tu ritmo</span>
+                  </figcaption>
+                </figure>
               </div>
             </div>
 
             {/* BLOQUE DESTACADO DE VIDEO TESTIMONIOS */}
             <div className="hook" id="testimonios" aria-labelledby="hook-title">
               <div className="hook__head">
-                <div>
+                <div className="hook__head-top">
                   <span className="eyebrow">Ellas ya lo hicieron</span>
                   <h2 id="hook-title">
-                    “¡Pensé que era <em>difícil!</em>”
+                    “¡Pensé que era <em>difícil</em> y que nadie me compraría!”
                   </h2>
                   <p className="hook__sub">
-                    En 2 semanas tejí mi primer diseño.
+                    Sin experiencia previa: en 2 semanas tejí y vendí mi primer diseño.
                   </p>
                 </div>
                 <p className="hook__text">
@@ -660,6 +872,20 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
                   que se puede repetir hasta que cada punto sale como quieres.
                   Toca cualquier video para escucharlo con sonido.
                 </p>
+                <div className="hook__head-cta">
+                  <a
+                    className="button button--primary button--full"
+                    href={upperCtaHref}
+                    {...upperCtaExternal}
+                  >
+                    Quiero empezar desde cero
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                  <span className="hook__head-note">
+                    <ShieldCheck size={15} aria-hidden="true" />
+                    Sin experiencia previa · Garantía {site.guaranteeDays} días
+                  </span>
+                </div>
               </div>
 
               <div className="hook__reels">
@@ -716,7 +942,7 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
               <div>
                 <span className="eyebrow">Todo incluido hoy</span>
                 <h2 id="bonuses-title">
-                  El taller completo + 8 bonos sin costo extra.
+                  Deja de improvisar y empieza a generar ingresos desde casa + 8 bonos gratis.
                 </h2>
               </div>
               <p>
@@ -829,18 +1055,39 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
         {/* 4. MÉTODO EN 3 PASOS + COMPARATIVA */}
         <section className="method" id="metodo" aria-labelledby="method-title">
           <div className="shell">
-            <div className="section-head">
-              <span className="eyebrow">El método en 3 pasos</span>
-              <h2 id="method-title">
-                No necesitas más tutoriales.
-                <br />
-                Necesitas un camino claro.
-              </h2>
-              <p className="section-lead">
-                Aprender saltando de video en video frustra. Por eso ordenamos
-                el taller como una ruta progresiva que te lleva desde el primer
-                punto hasta piezas listas para regalar o vender.
-              </p>
+            <div className="method__intro">
+              <div className="section-head">
+                <span className="eyebrow">El método en 3 pasos</span>
+                <h2 id="method-title">
+                  Deja de frustrarte con tutoriales sueltos.
+                  <br />
+                  Aprende un método que sí se vende.
+                </h2>
+                <p className="section-lead">
+                  Aprender saltando de video en video frustra. Por eso ordenamos
+                  el taller como una ruta progresiva que te lleva desde el primer
+                  punto hasta piezas listas para regalar o vender.
+                </p>
+                <div className="method__pills">
+                  <span>01 · Base y tensión</span>
+                  <span>02 · Forma y carácter</span>
+                  <span>03 · Colección y ventas</span>
+                </div>
+              </div>
+              <figure className="method__visual-card">
+                <div className="method__visual-photo">
+                  <Image
+                    src="/images/brand-story-alumna-monstruo.webp"
+                    alt="Alumna feliz sosteniendo su amigurumi tejido paso a paso"
+                    fill
+                    sizes="(max-width: 960px) 92vw, 34vw"
+                  />
+                </div>
+                <figcaption>
+                  <strong>Ruta guiada paso a paso</strong>
+                  <span>Avanzas con claridad desde tu primera puntada</span>
+                </figcaption>
+              </figure>
             </div>
 
             <div className="method__steps">
@@ -916,7 +1163,7 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
               <div>
                 <span className="eyebrow">Lo que podrás crear</span>
                 <h2 id="transform-title">
-                  Imagina sostener tu primera pieza terminada.
+                  De no tener ingresos propios… a tejer piezas que la gente paga feliz.
                 </h2>
               </div>
               <p>
@@ -986,11 +1233,24 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
               ))}
             </div>
 
-            <div className="section-head social-proof__head">
-              <span className="eyebrow">Opiniones verificadas</span>
-              <h2 id="social-proof-title">
-                Lo que cuentan quienes empezaron desde cero.
-              </h2>
+            <div className="section-head section-head--split social-proof__head">
+              <div>
+                <span className="eyebrow">Opiniones verificadas</span>
+                <h2 id="social-proof-title">
+                  Mujeres que empezaron sin trabajo o sin experiencia — y hoy venden sus creaciones.
+                </h2>
+              </div>
+              <div className="social-proof__summary">
+                <div className="social-proof__summary-stars" aria-hidden="true">
+                  <Star size={16} fill="currentColor" />
+                  <Star size={16} fill="currentColor" />
+                  <Star size={16} fill="currentColor" />
+                  <Star size={16} fill="currentColor" />
+                  <Star size={16} fill="currentColor" />
+                </div>
+                <strong>{site.ratingScore} / 5 de satisfacción</strong>
+                <span>+{site.students} alumnas tejiendo en Latinoamérica</span>
+              </div>
             </div>
 
             <div className="chat-grid">
@@ -1035,24 +1295,50 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
           id="programa"
           aria-labelledby="program-title"
         >
-          <div className="program__intro">
-            <span className="eyebrow">Temario del taller</span>
-            <h2 id="program-title">
-              De tu primer punto a tu primera colección.
-            </h2>
-            <p>
-              Un recorrido práctico de 5 módulos para aprender crochet desde los
-              fundamentos y terminar creando amigurumis con acabados limpios.
-            </p>
-            <div className="program__badge">
-              <span aria-hidden="true">0</span>
-              <div>
-                <strong>Sin experiencia previa</strong>
-                <p>
-                  Empiezas por los puntos base y avanzas a tu ritmo con clases
-                  cortas y repetibles.
-                </p>
+          <div className="program__top">
+            <div className="program__intro">
+              <span className="eyebrow">Temario del taller</span>
+              <h2 id="program-title">
+                De cero experiencia a tu propio negocio de amigurumis desde casa.
+              </h2>
+              <p>
+                Un recorrido práctico de 5 módulos para aprender crochet desde los
+                fundamentos y terminar creando amigurumis con acabados limpios.
+              </p>
+              <div className="program__badge">
+                <span aria-hidden="true">0</span>
+                <div>
+                  <strong>Sin experiencia previa</strong>
+                  <p>
+                    Empiezas por los puntos base y avanzas a tu ritmo con clases
+                    cortas y repetibles.
+                  </p>
+                </div>
               </div>
+            </div>
+            <div className="program__gallery">
+              <div className="program__gallery-grid">
+                <div className="program__gallery-photo">
+                  <Image
+                    src="/images/proyecto-dinosaurio.webp"
+                    alt="Dinosaurio azul amigurumi tejido a crochet"
+                    fill
+                    sizes="(max-width: 1024px) 44vw, 22vw"
+                  />
+                </div>
+                <div className="program__gallery-photo">
+                  <Image
+                    src="/images/proyecto-monstruo.webp"
+                    alt="Amigurumi monstruo turquesa tejido a mano"
+                    fill
+                    sizes="(max-width: 1024px) 44vw, 22vw"
+                  />
+                </div>
+              </div>
+              <p className="program__gallery-caption">
+                <strong>Resultados reales del paso a paso:</strong> tensión
+                pareja, uniones invisibles y detalles que enamoran.
+              </p>
             </div>
           </div>
 
@@ -1103,6 +1389,22 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
                   </div>
                 </details>
               ))}
+              <article className="program__result-card">
+                <span className="eyebrow">Al terminar los 5 módulos</span>
+                <h3>Tu primera colección + certificado oficial</h3>
+                <p>
+                  Dominarás tensiones, acabados limpios y tendrás tus piezas
+                  listas para regalar, disfrutar o empezar a vender.
+                </p>
+                <a
+                  className="button button--primary"
+                  href={upperCtaHref}
+                  {...upperCtaExternal}
+                >
+                  Quiero acceder al temario completo
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+              </article>
             </div>
           </div>
         </section>
@@ -1143,7 +1445,7 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
             <div className="brand-story__copy">
               <span className="eyebrow">Quién está detrás</span>
               <h2 id="brand-title">
-                Un hobby que se convirtió en un oficio.
+                Empezó por necesidad económica y se convirtió en un oficio rentable.
               </h2>
               <p>
                 Punto & Encanto nació tejiendo regalos para familiares y amigos.
@@ -1231,7 +1533,7 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
             <div className="enroll__head">
               <span className="eyebrow eyebrow--dark">Inscripción abierta</span>
               <h2 id="enroll-title">
-                Asegura tu cupo hoy con los 8 bonos gratis.
+                ¿Seguirás esperando un trabajo o crearás tus propios ingresos hoy?
               </h2>
               <p>
                 Pago único, acceso inmediato de por vida y garantía total de{" "}
@@ -1449,7 +1751,7 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
             <div className="guarantee__copy">
               <span className="eyebrow">Riesgo cero</span>
               <h2 id="guarantee-title">
-                Pruébalo {site.guaranteeDays} días sin riesgo.
+                Sin miedo a perder tu dinero: pruébalo {site.guaranteeDays} días sin riesgo.
               </h2>
               <p>
                 Entra al taller, mira las primeras clases, descarga las guías y
@@ -1463,6 +1765,21 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
                 dinero, sin preguntas incómodas.
               </p>
             </div>
+            <div className="guarantee__action">
+              <span className="guarantee__action-tag">
+                <ShieldCheck size={15} aria-hidden="true" />
+                100% protegido
+              </span>
+              <a
+                className="button button--primary button--full"
+                href={checkoutHref}
+                {...externalLink}
+              >
+                Probar el taller sin riesgo
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+              <small>Reembolso íntegro durante {site.guaranteeDays} días</small>
+            </div>
           </div>
         </section>
 
@@ -1472,26 +1789,53 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
           id="preguntas"
           aria-labelledby="faq-title"
         >
-          <div className="faq__intro">
-            <span className="eyebrow">Preguntas frecuentes</span>
-            <h2 id="faq-title">
-              Todo lo que necesitas saber antes de entrar.
-            </h2>
-            <p>
-              Si tu duda no está aquí, escríbenos por WhatsApp y te ayudamos a
-              decidir sin compromiso.
-            </p>
-            {whatsappHref && (
-              <a
-                className="text-link"
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Hablar por WhatsApp
-                <MessageCircle size={17} aria-hidden="true" />
-              </a>
-            )}
+          <div className="faq__top">
+            <div className="faq__intro">
+              <span className="eyebrow">Preguntas frecuentes</span>
+              <h2 id="faq-title">
+                Todo lo que necesitas saber antes de entrar.
+              </h2>
+              <p>
+                Si tu duda no está aquí, escríbenos por WhatsApp y te ayudamos a
+                decidir sin compromiso.
+              </p>
+              {whatsappHref && (
+                <a
+                  className="text-link"
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Hablar por WhatsApp
+                  <MessageCircle size={17} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <div className="faq__visual-card">
+              <div className="faq__visual-photo">
+                <Image
+                  src="/images/hero.webp"
+                  alt="Mesa de crochet con ovillos y amigurumis terminados"
+                  fill
+                  sizes="(max-width: 1024px) 92vw, 24vw"
+                />
+              </div>
+              <div className="faq__visual-body">
+                <strong>¿Lista para tejer tu primera pieza?</strong>
+                <p>
+                  Acceso inmediato 24/7, 8 bonos gratis incluidos hoy y
+                  garantía de {site.guaranteeDays} días.
+                </p>
+                <a
+                  className="button button--primary button--full"
+                  href={checkoutHref}
+                  {...externalLink}
+                >
+                  Asegurar mi cupo hoy
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           </div>
           <div className="faq__list">
             {faqs.map((faq) => (
@@ -1503,6 +1847,34 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
                 <p>{faq.answer}</p>
               </details>
             ))}
+            <article className="faq__help-card">
+              <span className="eyebrow">Soporte directo</span>
+              <h3>¿Tienes otra duda antes de inscribirte?</h3>
+              <p>
+                Te respondemos sobre medios de pago, moneda local o acceso al
+                taller en minutos.
+              </p>
+              {whatsappHref ? (
+                <a
+                  className="button button--primary"
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle size={17} aria-hidden="true" />
+                  Escribir por WhatsApp
+                </a>
+              ) : (
+                <a
+                  className="button button--primary"
+                  href={checkoutHref}
+                  {...externalLink}
+                >
+                  Ver oferta e inscribirme
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+              )}
+            </article>
           </div>
         </section>
 
@@ -1521,7 +1893,7 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
             <YarnMark />
             <span className="eyebrow eyebrow--dark">Tu próximo punto</span>
             <h2 id="final-title">
-              Tu primer amigurumi empieza hoy.
+              No dejes pasar otro mes igual. Tus primeros ingresos tejiendo empiezan hoy.
             </h2>
             <p>
               Aprende a tu ritmo, con acompañamiento real y una comunidad que te
@@ -1591,23 +1963,14 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
           </p>
         </div>
         <div className="shell footer__legal">
-          {hasDirectCheckout && (
-            <p>
-              Este producto se comercializa a través de Hotmart. Hotmart es la
-              plataforma tecnológica y de pagos; no realiza un control editorial
-              previo del producto ni evalúa directamente la experiencia o
-              conocimientos técnicos de sus creadores.
-            </p>
-          )}
-          <p>
-            Esta página y el producto no forman parte del ecosistema de Meta ni
-            de Meta Inc.
+          <span className="footer__copy">© 2026 Punto & Encanto</span>
+          <p className="footer__legal-inline">
+            {hasDirectCheckout && (
+              <>Comercializado a través de Hotmart · </>
+            )}
+            No forma parte de Meta Inc. · Certificado de finalización del taller
+            (no oficial).
           </p>
-          <p>
-            El certificado es de finalización del taller y no constituye un
-            título oficial.
-          </p>
-          <span>© 2026 Punto & Encanto</span>
         </div>
       </footer>
 
@@ -1645,6 +2008,8 @@ export function Landing({ availableVideos }: { availableVideos: string[] }) {
           >
             <X size={15} aria-hidden="true" />
           </button>
+        </div>
+      )}
         </div>
       )}
 

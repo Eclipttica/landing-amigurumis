@@ -79,11 +79,11 @@ export const heroPillars: {
 ];
 
 export const forWho: string[] = [
-  "Nunca has tejido un amigurumi y quieres empezar con una ruta clara desde el primer punto.",
-  "Ya intentaste con tutoriales sueltos, pero tus piezas quedan desiguales o te trabas a mitad del patrón.",
-  "Buscas un momento de calma creativa para desconectar del estrés y crear con tus manos.",
-  "Quieres tejer regalos inolvidables hechos por ti, con acabados prolijos y resistentes.",
-  "Te gustaría convertir el crochet en un ingreso extra vendiendo piezas o tomando encargos.",
+  "No tienes trabajo o el dinero ya no alcanza a fin de mes y necesitas generar ingresos reales desde casa.",
+  "Estás cansada de depender de un solo sueldo o pedir dinero para tus gastos y quieres tu propia fuente de ingresos.",
+  "Ya intentaste aprender con tutoriales sueltos, pero te frustras porque las piezas quedan desiguales o te trabas a mitad del camino.",
+  "Quieres emprender sin endeudarte ni pagar un local: solo hilos, aguja y un método claro para vender por encargos.",
+  "Nunca has tejido un amigurumi y buscas una habilidad rentable que además te dé paz mental y orgullo.",
 ];
 
 export const notForWho: string[] = [
@@ -308,7 +308,7 @@ export const writtenTestimonials: {
     name: "Carolina M.",
     city: "Bogotá",
     quote:
-      "Nunca había tomado una aguja de crochet y en dos semanas ya tenía mi primer dinosaurio terminado. Las clases cortas hacen toda la diferencia.",
+      "Llevaba meses sin conseguir trabajo y me daba miedo empezar de cero. En dos semanas ya tenía mi primer dinosaurio listo y hoy vendo encargos desde casa sin descuidar a mi familia.",
     time: "18:24",
   },
   {
@@ -316,7 +316,7 @@ export const writtenTestimonials: {
     name: "Andrea R.",
     city: "Quito",
     quote:
-      "Antes me frustraba con tutoriales de YouTube porque todo quedaba chueco. Aquí entendí la tensión y cómo leer patrones desde la primera semana.",
+      "Antes perdía horas en YouTube y todo quedaba chueco; sentía que no servía para esto. Aquí entendí la tensión desde la primera semana y recuperé la inversión con mis primeros pedidos.",
     time: "19:05",
   },
   {
@@ -324,7 +324,7 @@ export const writtenTestimonials: {
     name: "Paola G.",
     city: "Lima",
     quote:
-      "Con la calculadora de costos y la guía de fotos vendí mis primeros tres encargos entre amigas. La comunidad siempre responde cuando tienes una duda.",
+      "El dinero no me alcanzaba y necesitaba un ingreso extra urgente. Con la calculadora de costos y la guía de Instagram vendí mis primeros encargos entre amigas y vecinas en menos de un mes.",
     time: "20:11",
   },
   {
@@ -332,7 +332,7 @@ export const writtenTestimonials: {
     name: "Marcela T.",
     city: "CDMX",
     quote:
-      "Lo veo desde el celular en las noches mientras descanso. Me encanta que el acceso sea de por vida y pueda repetir cada punto sin apuro.",
+      "Empecé sin saber agarrar una aguja y pensando que ya era tarde para emprender. Lo veo desde el celular en las noches y hoy tengo clientes que me piden regalos personalizados cada semana.",
     time: "21:02",
   },
 ];
